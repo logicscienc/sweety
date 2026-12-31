@@ -1,13 +1,15 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import AuthPage from './AuthPage';
+import Dashboard from './Dashboard';
 
-import './App.css'
 
-function App() {
-
+export default function App() {
   return (
-    <>
-    <div  className="text-3xl font-bold text-blue-600">Hello World!!!!!!!!!!!!!</div>
-    </>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/" element={localStorage.getItem('token') ? <Dashboard /> : <Navigate to="/login" />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
-
-export default App
