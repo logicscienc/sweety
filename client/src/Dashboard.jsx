@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { api } from './api';
 
@@ -21,7 +20,9 @@ export default function Dashboard() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  // const [deleting, setDeleting] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+const deleting = deletingId !== null;
 
   // Fetch report whenever selected date changes
   useEffect(() => {
@@ -41,6 +42,7 @@ export default function Dashboard() {
         }
       } catch (err) {
         if (!cancelled) {
+          setReport(null);
           setError(err.message || 'Unable to load report.');
         }
       } finally {
@@ -70,7 +72,12 @@ export default function Dashboard() {
     e.preventDefault();
     setError('');
 
-    if (!value || !Number.isInteger(Number(value)) ||
+    if (value === '') {
+      setError('Please enter a glucose value.');
+      return;
+    }
+
+    if (!Number.isInteger(Number(value)) ||
         Number(value) < 40 || Number(value) > 600) {
       setError('Value must be between 40 and 600 mg/dl.');
       return;
@@ -113,7 +120,7 @@ export default function Dashboard() {
     }
 
     try {
-      setDeleting(true);
+      setDeletingId(id);
       setError('');
 
       await api(`/readings/${id}`, 'DELETE');
@@ -123,7 +130,7 @@ export default function Dashboard() {
     } catch (err) {
       setError(err.message || 'Unable to delete reading.');
     } finally {
-      setDeleting(false);
+      setDeletingId(null);
     }
   }
 
@@ -325,7 +332,7 @@ export default function Dashboard() {
             </div>
 
             <span className="rounded-lg bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700">
-              {report?.daily?.count ?? 0} readings
+              {report?.daily?.count ?? 0} {report?.daily?.count === 1 ? 'reading' : 'readings'}
             </span>
           </div>
 
@@ -391,7 +398,7 @@ export default function Dashboard() {
                           disabled={deleting}
                           className="font-medium text-red-500 hover:text-red-700 disabled:opacity-50"
                         >
-                          {deleting ? 'Deleting...' : 'Delete'}
+                          {deletingId === r.id ? 'Deleting...' : 'Delete'}
                         </button>
                       </td>
 
