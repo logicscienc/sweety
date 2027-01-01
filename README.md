@@ -2,7 +2,7 @@
 
 A web app where a diabetes patient records up to 4 blood glucose readings a day and views daily, month-to-date and previous-month reports.
 
-**Tech stack:** React (Vite), Tailwind CSS, Node.js, Express, PostgreSQL (Neon), JWT, bcrypt, Vitest
+**Tech stack:** React (Vite), Tailwind CSS, Recharts, Node.js, Express, PostgreSQL (Neon), JWT, bcrypt, Vitest
 
 ## Features
 
@@ -11,6 +11,8 @@ A web app where a diabetes patient records up to 4 blood glucose readings a day 
 - Add, view, edit and delete readings
 - Validation: whole numbers from 40 to 600 mg/dl, one reading per slot, 4 per day, no future dates
 - Reports with highest, lowest, average and count
+- Line chart of the selected month's readings (bonus)
+- Pagination on the readings API (bonus): `GET /api/readings?page=1&limit=20`
 
 ## Prerequisites
 
@@ -85,5 +87,4 @@ The tests cover reading validation and report date ranges.
 
 - Per-user time zones
 - API and frontend tests
-- Pagination and a monthly line chart
 - Storing the token in an httpOnly cookie instead of localStorage
