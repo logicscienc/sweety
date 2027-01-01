@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { api } from './api';
+import MonthChart from './MonthChart';
 
 const SLOTS = {
   fasting: 'Morning (fasting)',
@@ -20,9 +21,8 @@ export default function Dashboard() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  // const [deleting, setDeleting] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
-const deleting = deletingId !== null;
+  const deleting = deletingId !== null;
 
   // Fetch report whenever selected date changes
   useEffect(() => {
@@ -167,7 +167,7 @@ const deleting = deletingId !== null;
 
       {/* Header */}
       <header className="border-b border-gray-100 bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4">
 
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-xl text-purple-600">
@@ -201,7 +201,7 @@ const deleting = deletingId !== null;
       </header>
 
       {/* Main content */}
-      <main className="mx-auto max-w-5xl space-y-6 px-4 py-8">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
 
         <div>
           <h2 className="text-2xl font-bold text-gray-800">
@@ -212,111 +212,118 @@ const deleting = deletingId !== null;
           </p>
         </div>
 
-        {/* Add Reading Form */}
-        <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+        {/* Form and chart side by side */}
+        <div className="grid items-start gap-6 lg:grid-cols-2">
 
-          <div className="mb-5">
-            <h3 className="text-lg font-semibold text-gray-800">
-              {editId ? 'Update reading' : 'Add a reading'}
-            </h3>
-            <p className="mt-1 text-sm text-gray-500">
-              Enter your blood glucose level in mg/dl.
-            </p>
-          </div>
+          {/* Add Reading Form */}
+          <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
 
-          <form onSubmit={save} noValidate className="grid gap-4 sm:grid-cols-2">
-
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Reading date
-              </label>
-
-              <input
-                type="date"
-                value={date}
-                max={today()}
-                required
-                onChange={(e) => {
-                  setDate(e.target.value);
-                  reset();
-                }}
-                className={inputStyle}
-              />
+            <div className="mb-5">
+              <h3 className="text-lg font-semibold text-gray-800">
+                {editId ? 'Update reading' : 'Add a reading'}
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">
+                Enter your blood glucose level in mg/dl.
+              </p>
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Time slot
-              </label>
+            <form onSubmit={save} noValidate className="grid gap-4 sm:grid-cols-2">
 
-              <select
-                value={slot}
-                onChange={(e) => setSlot(e.target.value)}
-                className={inputStyle}
-              >
-                {Object.entries(SLOTS).map(([key, label]) => (
-                  <option key={key} value={key}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                  Reading date
+                </label>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">
-                Glucose value (mg/dl)
-              </label>
+                <input
+                  type="date"
+                  value={date}
+                  max={today()}
+                  required
+                  onChange={(e) => {
+                    setDate(e.target.value);
+                    reset();
+                  }}
+                  className={inputStyle}
+                />
+              </div>
 
-              <input
-                type="number"
-                min="40"
-                max="600"
-                step="1"
-                placeholder="e.g. 110"
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
-                className={inputStyle}
-              />
-            </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                  Time slot
+                </label>
 
-            <div className="flex items-end gap-2">
-
-              <button
-                type="submit"
-                disabled={saving || loading || deleting}
-                className="flex-1 rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-60"
-              >
-                {saving
-                  ? 'Saving...'
-                  : editId
-                    ? 'Update reading'
-                    : '+ Add reading'}
-              </button>
-
-              {editId && (
-                <button
-                  type="button"
-                  onClick={reset}
-                  className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                <select
+                  value={slot}
+                  onChange={(e) => setSlot(e.target.value)}
+                  className={inputStyle}
                 >
-                  Cancel
+                  {Object.entries(SLOTS).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-gray-700">
+                  Glucose value (mg/dl)
+                </label>
+
+                <input
+                  type="number"
+                  min="40"
+                  max="600"
+                  step="1"
+                  placeholder="e.g. 110"
+                  value={value}
+                  onChange={(e) => setValue(e.target.value)}
+                  className={inputStyle}
+                />
+              </div>
+
+              <div className="flex items-end gap-2">
+
+                <button
+                  type="submit"
+                  disabled={saving || loading || deleting}
+                  className="flex-1 rounded-lg bg-purple-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-60"
+                >
+                  {saving
+                    ? 'Saving...'
+                    : editId
+                      ? 'Update reading'
+                      : '+ Add reading'}
                 </button>
-              )}
 
-            </div>
+                {editId && (
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-50"
+                  >
+                    Cancel
+                  </button>
+                )}
 
-          </form>
+              </div>
 
-          {error && (
-            <p
-              role="alert"
-              className="mt-4 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-600"
-            >
-              {error}
-            </p>
-          )}
+            </form>
 
-        </section>
+            {error && (
+              <p
+                role="alert"
+                className="mt-4 rounded-lg border border-red-100 bg-red-50 p-3 text-sm text-red-600"
+              >
+                {error}
+              </p>
+            )}
+
+          </section>
+
+          <MonthChart date={date} refreshKey={report} />
+
+        </div>
 
         {/* Daily Readings */}
         <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
